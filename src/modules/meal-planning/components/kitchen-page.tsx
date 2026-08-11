@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   ArrowLeft,
@@ -55,6 +55,7 @@ export function KitchenPage() {
   const [isGenerated, setIsGenerated] = useState(true);
   const [activeStep, setActiveStep] = useState(0);
   const [isCooking, setIsCooking] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const kitchenQuery = api.mealPlanning.kitchen.useQuery(undefined, {
     enabled: Boolean(session?.user?.id),
   });
@@ -63,6 +64,9 @@ export function KitchenPage() {
   const removePantryItem = api.mealPlanning.removePantryItem.useMutation();
   const saveProfile = api.mealPlanning.saveNutritionProfile.useMutation();
   const generateRecipe = api.mealPlanning.generateRecipe.useMutation();
+  const getUploadUrl = api.storage.getPresignedUploadUrl.useMutation();
+  const recognizeIngredients =
+    api.mealPlanning.recognizeIngredients.useMutation();
 
   const recipe = useMemo(
     () => createDemoRecipe(pantry, calories, protein),
@@ -142,6 +146,29 @@ export function KitchenPage() {
         },
         { onSuccess: () => void utils.mealPlanning.kitchen.invalidate() },
       );
+  }
+
+  async function handleIngredientPhoto(file: File | undefined) {
+    if (!file || !session?.user?.id || !file.type.startsWith("image/")) return;
+    const upload = await getUploadUrl.mutateAsync({
+      filename: file.name,
+      contentType: file.type,
+      maxSizeBytes: 8 * 1024 * 1024,
+    });
+    await fetch(upload.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    const recognized = await recognizeIngredients.mutateAsync({
+      imageUrl: upload.publicUrl,
+    });
+    await Promise.all(
+      recognized.ingredients.map((name) =>
+        addPantryItem.mutateAsync({ name, quantity: 1, unit: "serving" }),
+      ),
+    );
+    await utils.mealPlanning.kitchen.invalidate();
   }
 
   return (
@@ -232,9 +259,28 @@ export function KitchenPage() {
                   );
                 })}
               </div>
-              <button className="mt-5 flex items-center gap-2 text-sm font-medium text-[#d86d3f]">
+              <input
+                ref={imageInputRef}
+                className="sr-only"
+                type="file"
+                accept="image/*"
+                onChange={(event) =>
+                  void handleIngredientPhoto(event.target.files?.[0])
+                }
+              />
+              <button
+                onClick={() => imageInputRef.current?.click()}
+                disabled={
+                  !session?.user?.id ||
+                  getUploadUrl.isPending ||
+                  recognizeIngredients.isPending
+                }
+                className="mt-5 flex items-center gap-2 text-sm font-medium text-[#d86d3f] disabled:opacity-40"
+              >
                 <CirclePlus className="size-4" />
-                {t("kitchen.addIngredient")}
+                {session?.user?.id
+                  ? t("kitchen.scanIngredients")
+                  : t("kitchen.addIngredient")}
               </button>
             </section>
 

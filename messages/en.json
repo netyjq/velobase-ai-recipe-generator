@@ -169,6 +169,7 @@
       "pantryTitle": "My ingredients",
       "itemCount": "{count} ingredients",
       "addIngredient": "Add ingredient",
+      "scanIngredients": "Scan ingredient photo",
       "goalTitle": "Today's target",
       "calories": "Calories {value} kcal",
       "protein": "Protein {value} g",

@@ -169,6 +169,7 @@
       "pantryTitle": "我的食材",
       "itemCount": "{count} 种食材",
       "addIngredient": "添加食材",
+      "scanIngredients": "拍照识别食材",
       "goalTitle": "今日目标",
       "calories": "热量 {value} kcal",
       "protein": "蛋白质 {value} g",
