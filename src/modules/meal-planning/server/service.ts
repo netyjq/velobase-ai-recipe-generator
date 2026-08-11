@@ -9,7 +9,7 @@ import {
 } from "@/server/ai/velobase-gateway";
 import { createDemoRecipe, type PantryIngredient } from "../demo";
 import type { z as zod } from "zod";
-import {
+import type {
   generateRecipeInput,
   nutritionProfileInput,
   pantryItemInput,
@@ -85,6 +85,10 @@ export async function generateRecipe(
   userId: string,
   input: zod.infer<typeof generateRecipeInput>,
 ) {
+  logger.info(
+    { userId, pantryItemCount: input.pantryItemIds.length },
+    "Generating meal recipe",
+  );
   const pantry = await db.pantryItem.findMany({
     where: { id: { in: input.pantryItemIds }, userId },
   });
@@ -122,6 +126,7 @@ export async function generateRecipe(
 }
 
 export async function recognizeIngredients(userId: string, imageUrl: string) {
+  logger.info({ userId }, "Recognizing pantry ingredients");
   if (!isVelobaseGatewayConfigured())
     return { ingredients: [], mode: "manual" as const };
   const { object } = await generateObject({
