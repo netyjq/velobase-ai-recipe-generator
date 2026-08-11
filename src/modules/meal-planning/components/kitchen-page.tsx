@@ -171,6 +171,24 @@ export function KitchenPage() {
     await utils.mealPlanning.kitchen.invalidate();
   }
 
+  async function copyShoppingList() {
+    const items = savedRecipe?.shoppingList
+      ? (
+          savedRecipe.shoppingList.items as Array<{
+            name: string;
+            quantity: string;
+          }>
+        ).map((item) => `${item.name} ${item.quantity}`)
+      : recipe.missingKeys.map((ingredient) => t(`ingredients.${ingredient}`));
+    await navigator.clipboard.writeText(items.join("\n"));
+  }
+
+  function speakCurrentStep() {
+    const text = t(`recipe.${recipe.stepKeys[activeStep]}.description`);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  }
+
   return (
     <div className="min-h-screen bg-[#f6f6f0] text-[#19352c] selection:bg-[#d6f2a6]">
       <header className="sticky top-0 z-30 border-b border-[#19352c]/10 bg-[#f6f6f0]/95 backdrop-blur">
@@ -516,6 +534,7 @@ export function KitchenPage() {
                     )}
                     <Button
                       variant="outline"
+                      onClick={() => void copyShoppingList()}
                       className="mt-5 w-full rounded-lg border-[#b9c9bb] bg-white"
                     >
                       <ShoppingBasket />
@@ -534,7 +553,10 @@ export function KitchenPage() {
                           ? t("kitchen.pause")
                           : t("kitchen.startCooking")}
                       </Button>
-                      <button className="mt-3 flex items-center gap-2 text-sm font-medium text-[#397143]">
+                      <button
+                        onClick={speakCurrentStep}
+                        className="mt-3 flex items-center gap-2 text-sm font-medium text-[#397143]"
+                      >
                         <Mic className="size-4" />
                         {t("kitchen.voice")}
                       </button>
