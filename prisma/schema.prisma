@@ -35,6 +35,22 @@ enum BlockReason {
   ADMIN_MANUAL // 管理员手动封禁
 }
 
+enum PantryItemSource {
+  MANUAL
+  PHOTO_RECOGNITION
+}
+
+enum RecipeGenerationSource {
+  DEMO
+  AI
+}
+
+enum ShoppingListStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+}
+
 enum AffiliateEarningSourceType {
   ORDER_PAYMENT
   SUBSCRIPTION_RENEWAL
@@ -248,6 +264,10 @@ model User {
   touchSchedules          TouchSchedule[]
   supportTickets          SupportTicket[]
   notificationPreferences UserNotificationPreference[]
+  pantryItems             PantryItem[]
+  nutritionProfile        NutritionProfile?
+  mealRecipes             MealRecipe[]
+  shoppingLists           ShoppingList[]
 
   @@index([createdAt])
   @@index([deviceKeyAtSignup, createdAt])
@@ -259,6 +279,70 @@ model User {
   @@index([referredById])
   @@index([referralCode])
   @@map("users")
+}
+
+model PantryItem {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  name      String
+  quantity  Float            @default(1)
+  unit      String           @default("serving")
+  expiresAt DateTime?        @map("expires_at")
+  source    PantryItemSource @default(MANUAL)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("pantry_items")
+}
+
+model NutritionProfile {
+  id                   String   @id @default(cuid())
+  userId               String   @unique @map("user_id")
+  dailyCalories        Int      @default(450) @map("daily_calories")
+  proteinGrams         Int      @default(30) @map("protein_grams")
+  dietaryPreferences   String[] @default([]) @map("dietary_preferences")
+  allergies            String[] @default([])
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_profiles")
+}
+
+model MealRecipe {
+  id               String                 @id @default(cuid())
+  userId           String                 @map("user_id")
+  title            String
+  servings         Int                    @default(1)
+  prepMinutes      Int                    @map("prep_minutes")
+  ingredients      Json
+  steps            Json
+  nutrition        Json
+  generationSource RecipeGenerationSource @default(DEMO) @map("generation_source")
+  createdAt        DateTime               @default(now()) @map("created_at")
+  updatedAt        DateTime               @updatedAt @map("updated_at")
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shoppingList     ShoppingList?
+
+  @@index([userId, createdAt])
+  @@map("meal_recipes")
+}
+
+model ShoppingList {
+  id        String             @id @default(cuid())
+  userId    String             @map("user_id")
+  recipeId  String             @unique @map("recipe_id")
+  items     Json
+  status    ShoppingListStatus @default(ACTIVE)
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    MealRecipe         @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("shopping_lists")
 }
 
 model AffiliateAccount {

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,6 +25,7 @@ import {
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { api } from "@/trpc/react";
 import { cn } from "@/lib/utils";
 import { createDemoRecipe, type PantryIngredient } from "../demo";
 
@@ -46,25 +48,94 @@ const availableIngredients: PantryIngredient[] = [
 
 export function KitchenPage() {
   const t = useTranslations("product");
+  const { data: session } = useSession();
   const [pantry, setPantry] = useState<PantryIngredient[]>(starterPantry);
   const [calories, setCalories] = useState(460);
   const [protein, setProtein] = useState(32);
   const [isGenerated, setIsGenerated] = useState(true);
   const [activeStep, setActiveStep] = useState(0);
   const [isCooking, setIsCooking] = useState(false);
+  const kitchenQuery = api.mealPlanning.kitchen.useQuery(undefined, {
+    enabled: Boolean(session?.user?.id),
+  });
+  const utils = api.useUtils();
+  const addPantryItem = api.mealPlanning.addPantryItem.useMutation();
+  const removePantryItem = api.mealPlanning.removePantryItem.useMutation();
+  const saveProfile = api.mealPlanning.saveNutritionProfile.useMutation();
+  const generateRecipe = api.mealPlanning.generateRecipe.useMutation();
 
   const recipe = useMemo(
     () => createDemoRecipe(pantry, calories, protein),
     [pantry, calories, protein],
   );
 
+  useEffect(() => {
+    if (!kitchenQuery.data) return;
+    const stored = kitchenQuery.data.pantry
+      .map((item) => item.name.toLowerCase())
+      .filter((item): item is PantryIngredient =>
+        availableIngredients.includes(item as PantryIngredient),
+      );
+    if (stored.length) setPantry(stored);
+    if (kitchenQuery.data.profile) {
+      setCalories(kitchenQuery.data.profile.dailyCalories);
+      setProtein(kitchenQuery.data.profile.proteinGrams);
+    }
+  }, [kitchenQuery.data]);
+
   function toggleIngredient(ingredient: PantryIngredient) {
+    const stored = kitchenQuery.data?.pantry.find(
+      (item) => item.name.toLowerCase() === ingredient,
+    );
+    if (session?.user?.id) {
+      if (stored)
+        removePantryItem.mutate(
+          { id: stored.id },
+          { onSuccess: () => void utils.mealPlanning.kitchen.invalidate() },
+        );
+      else
+        addPantryItem.mutate(
+          { name: ingredient, quantity: 1, unit: "serving" },
+          { onSuccess: () => void utils.mealPlanning.kitchen.invalidate() },
+        );
+    }
     setPantry((current) =>
       current.includes(ingredient)
         ? current.filter((item) => item !== ingredient)
         : [...current, ingredient],
     );
     setIsGenerated(false);
+  }
+
+  function persistProfile() {
+    if (session?.user?.id)
+      saveProfile.mutate({
+        dailyCalories: calories,
+        proteinGrams: protein,
+        dietaryPreferences: [],
+        allergies: [],
+      });
+  }
+
+  function requestRecipe() {
+    setIsGenerated(true);
+    setActiveStep(0);
+    const ids =
+      kitchenQuery.data?.pantry
+        .filter((item) =>
+          pantry.includes(item.name.toLowerCase() as PantryIngredient),
+        )
+        .map((item) => item.id) ?? [];
+    if (session?.user?.id && ids.length)
+      generateRecipe.mutate(
+        {
+          pantryItemIds: ids,
+          dailyCalories: calories,
+          proteinGrams: protein,
+          dietaryPreferences: [],
+        },
+        { onSuccess: () => void utils.mealPlanning.kitchen.invalidate() },
+      );
   }
 
   return (
@@ -104,10 +175,8 @@ export function KitchenPage() {
             </p>
           </div>
           <Button
-            onClick={() => {
-              setIsGenerated(true);
-              setActiveStep(0);
-            }}
+            onClick={requestRecipe}
+            disabled={generateRecipe.isPending}
             className="h-11 rounded-lg bg-[#d86d3f] px-5 text-white shadow-none hover:bg-[#c65c32]"
           >
             <Sparkles className="size-4" />
@@ -178,6 +247,8 @@ export function KitchenPage() {
                   setCalories(Number(event.target.value));
                   setIsGenerated(false);
                 }}
+                onMouseUp={persistProfile}
+                onTouchEnd={persistProfile}
               />
               <label className="mb-3 block text-sm text-[#d3dfd8]">
                 {t("kitchen.protein", { value: protein })}
@@ -194,6 +265,8 @@ export function KitchenPage() {
                   setProtein(Number(event.target.value));
                   setIsGenerated(false);
                 }}
+                onMouseUp={persistProfile}
+                onTouchEnd={persistProfile}
               />
               <p className="mt-5 border-t border-white/15 pt-4 text-xs leading-relaxed text-[#bfd0c6]">
                 {t("kitchen.goalHint")}
@@ -407,7 +480,7 @@ export function KitchenPage() {
                     {t("kitchen.readyDescription")}
                   </p>
                   <Button
-                    onClick={() => setIsGenerated(true)}
+                    onClick={requestRecipe}
                     className="mt-6 rounded-lg bg-[#d86d3f] text-white hover:bg-[#c65c32]"
                   >
                     <Sparkles />
