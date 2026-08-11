@@ -75,6 +75,8 @@ integrations:
 
 Initial roles remain the framework user/admin roles. A `NutritionProfile` is a product-owned, user-scoped profile rather than an auth-table change. Image recognition always requires user confirmation before it modifies a pantry.
 
+User lifecycle reuses framework authentication: `signup` -> `activated` after the first generated recipe. Activated users remain `free` until checkout is introduced. The future paid lifecycle is `free` -> `paid` -> `renewal` or `downgrade` -> `free`; cancellation marks a scheduled downgrade at the paid period end. Churn and win-back are not part of this MVP and no automated touches are sent.
+
 ## Commercial Rules
 
 ```yaml
@@ -112,12 +114,12 @@ entities:
     indexes: [[userId, expiresAt]]
   - name: NutritionProfile
     owner: user
-    fields: [id, userId, dailyCalories, proteinGrams, dietaryPreferences, allergies, updatedAt]
+    fields: [id, userId, dailyCalories, proteinGrams, dietaryPreferences, allergies, createdAt, updatedAt]
     relations: [User]
     indexes: [[userId]]
   - name: Recipe
     owner: user
-    fields: [id, userId, title, servings, prepMinutes, ingredientsJson, stepsJson, nutritionJson, generationSource, createdAt]
+    fields: [id, userId, title, servings, prepMinutes, ingredientsJson, stepsJson, nutritionJson, generationSource, createdAt, updatedAt]
     relations: [User, ShoppingList]
     indexes: [[userId, createdAt]]
   - name: ShoppingList
@@ -155,6 +157,8 @@ modules:
         trigger: recipe generation completes
         subscribers: [analytics later]
 ```
+
+`PantryItem.source` is a `manual | photo_recognition` enum. `Recipe.generationSource` is a `demo | ai` enum. `ShoppingList.status` is a `draft | active | completed` enum. The initial `Recipe` remains immutable after generation, but it retains `updatedAt` for future saved edits.
 
 ## MVP Scope
 
@@ -197,7 +201,7 @@ mvp_scope:
 tests:
   - module: meal-planning recipe composition rules
     service_unit: required
-    router_integration: optional
+    router_integration: required once persistence is introduced; must cover unauthenticated denial and cross-user ownership isolation
     worker: none
     e2e: optional
   - module: kitchen demo interaction
