@@ -164,6 +164,7 @@
       "eyebrow": "你的营养友好厨房",
       "title": "今天，吃一点对自己好的。",
       "subtitle": "从你已有的食材开始，生成一份符合目标、能在日常完成的轻食。",
+      "savedRecipes": "已保存 {count} 份食谱",
       "generate": "生成今日轻食",
       "pantryTitle": "我的食材",
       "itemCount": "{count} 种食材",

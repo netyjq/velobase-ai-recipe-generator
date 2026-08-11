@@ -68,6 +68,12 @@ export function KitchenPage() {
     () => createDemoRecipe(pantry, calories, protein),
     [pantry, calories, protein],
   );
+  const savedRecipe = kitchenQuery.data?.recipes[0];
+  const savedNutrition = savedRecipe?.nutrition as
+    | { calories?: number; protein?: number; fiber?: number }
+    | undefined;
+  const displayCalories = savedNutrition?.calories ?? recipe.calories;
+  const displayProtein = savedNutrition?.protein ?? recipe.protein;
 
   useEffect(() => {
     if (!kitchenQuery.data) return;
@@ -173,6 +179,13 @@ export function KitchenPage() {
             <p className="mt-2 max-w-2xl text-[#587066]">
               {t("kitchen.subtitle")}
             </p>
+            {session?.user?.id ? (
+              <p className="mt-3 text-sm font-medium text-[#397143]">
+                {t("kitchen.savedRecipes", {
+                  count: kitchenQuery.data?.recipes.length ?? 0,
+                })}
+              </p>
+            ) : null}
           </div>
           <Button
             onClick={requestRecipe}
@@ -293,7 +306,7 @@ export function KitchenPage() {
                       </span>
                     </div>
                     <h2 className="font-poppins text-2xl font-semibold sm:text-3xl">
-                      {t("recipe.title")}
+                      {savedRecipe?.title ?? t("recipe.title")}
                     </h2>
                     <p className="mt-3 max-w-xl leading-relaxed text-[#587066]">
                       {t("recipe.description")}
@@ -302,14 +315,14 @@ export function KitchenPage() {
                       <Metric
                         icon={Flame}
                         label={t("recipe.calories")}
-                        value={`${recipe.calories}`}
+                        value={`${displayCalories}`}
                         unit="kcal"
                         color="text-[#d86d3f]"
                       />
                       <Metric
                         icon={Target}
                         label={t("recipe.protein")}
-                        value={`${recipe.protein}`}
+                        value={`${displayProtein}`}
                         unit="g"
                         color="text-[#3f7b5c]"
                       />
@@ -418,17 +431,33 @@ export function KitchenPage() {
                         {t("kitchen.shoppingTitle")}
                       </h3>
                     </div>
-                    {recipe.missingKeys.length ? (
+                    {savedRecipe?.shoppingList || recipe.missingKeys.length ? (
                       <ul className="space-y-3">
-                        {recipe.missingKeys.map((ingredient) => (
+                        {(savedRecipe?.shoppingList
+                          ? (
+                              savedRecipe.shoppingList.items as Array<{
+                                name: string;
+                                quantity: string;
+                              }>
+                            ).map((item) => ({
+                              key: item.name,
+                              label: item.name,
+                              quantity: item.quantity,
+                            }))
+                          : recipe.missingKeys.map((ingredient) => ({
+                              key: ingredient,
+                              label: t(`ingredients.${ingredient}`),
+                              quantity: ingredient === "quinoa" ? "60g" : "1",
+                            }))
+                        ).map((ingredient) => (
                           <li
                             className="flex items-center justify-between border-b border-[#19352c]/10 pb-3 text-sm"
-                            key={ingredient}
+                            key={ingredient.key}
                           >
-                            <span>{t(`ingredients.${ingredient}`)}</span>
+                            <span>{ingredient.label}</span>
                             <span className="text-[#668176]">
                               {t("kitchen.quantity", {
-                                value: ingredient === "quinoa" ? "60g" : "1",
+                                value: ingredient.quantity,
                               })}
                             </span>
                           </li>

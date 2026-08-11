@@ -164,6 +164,7 @@
       "eyebrow": "Your nutrition-friendly kitchen",
       "title": "Eat something good for you today.",
       "subtitle": "Start with what you have and create a light meal that fits your goals and your real day.",
+      "savedRecipes": "{count} saved recipes",
       "generate": "Create today's meal",
       "pantryTitle": "My ingredients",
       "itemCount": "{count} ingredients",
