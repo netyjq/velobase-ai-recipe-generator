@@ -140,6 +140,91 @@
       "subtitleAccent": "Focus on your core feature. We handle the rest."
     }
   },
+  "product": {
+    "landing": {
+      "eyebrow": "为一个人认真吃好每一餐",
+      "title": "冰箱里的食材，刚好成为今天的轻食。",
+      "subtitle": "Verdant 根据现有食材、热量和蛋白质目标，为你规划一份真正做得出来的一人餐。",
+      "primaryCta": "开始生成今日轻食",
+      "openKitchen": "进入我的厨房",
+      "noSetup": "无需连接 AI 或数据库",
+      "benefitOne": "22 分钟完成",
+      "benefitTwo": "对齐营养目标",
+      "previewLabel": "今日推荐",
+      "featureOneTitle": "先看现有食材",
+      "featureOneDetail": "轻点即可更新你的库存，优先使用正在等待被吃掉的食材。",
+      "featureTwoTitle": "生成刚好适合的菜",
+      "featureTwoDetail": "根据一人份、烹饪时间和营养目标，生成可执行的轻食方案。",
+      "featureThreeTitle": "吃得明白一点",
+      "featureThreeDetail": "清晰查看热量、蛋白质与缺失食材，轻松把计划落实到餐桌。"
+    },
+    "kitchen": {
+      "today": "周二，午餐时间",
+      "plan": "轻食计划",
+      "eyebrow": "你的营养友好厨房",
+      "title": "今天，吃一点对自己好的。",
+      "subtitle": "从你已有的食材开始，生成一份符合目标、能在日常完成的轻食。",
+      "generate": "生成今日轻食",
+      "pantryTitle": "我的食材",
+      "itemCount": "{count} 种食材",
+      "addIngredient": "添加食材",
+      "goalTitle": "今日目标",
+      "calories": "热量 {value} kcal",
+      "protein": "蛋白质 {value} g",
+      "goalHint": "可随时调整。下一份食谱会优先贴近这些目标。",
+      "match": "营养匹配度 {value}%",
+      "minutes": "{count} 分钟",
+      "oneServing": "一人份",
+      "stepsTitle": "跟着做",
+      "stepProgress": "第 {current}/{total} 步",
+      "previous": "上一步",
+      "next": "下一步",
+      "shoppingTitle": "还缺什么",
+      "quantity": "约 {value}",
+      "noMissing": "冰箱里的食材已经足够。今天不用额外采购。",
+      "copyList": "复制购物清单",
+      "cookMode": "烹饪模式",
+      "startCooking": "开始烹饪",
+      "pause": "暂停引导",
+      "voice": "语音播报步骤",
+      "readyTitle": "食材和目标都更新好了",
+      "readyDescription": "生成新的轻食建议，看看如何让这些食材恰好合适。"
+    },
+    "recipe": {
+      "title": "香煎三文鱼藜麦绿意碗",
+      "description": "一份轻盈但有满足感的暖沙拉。烤香的三文鱼、蓬松藜麦和清爽蔬菜，帮你稳稳完成今天的蛋白质目标。",
+      "calories": "热量",
+      "protein": "蛋白质",
+      "fiber": "膳食纤维",
+      "imageAlt": "三文鱼藜麦轻食碗",
+      "imageCaption": "给身体一点温柔的能量",
+      "stepOne": {
+        "title": "准备食材",
+        "description": "藜麦冲洗后加水煮熟；菠菜洗净，番茄切块。"
+      },
+      "stepTwo": {
+        "title": "煎香三文鱼",
+        "description": "平底锅预热，三文鱼每面煎约 3 分钟，至中心刚熟。"
+      },
+      "stepThree": {
+        "title": "组合餐碗",
+        "description": "将温热藜麦、菠菜、番茄和牛油果依次铺入碗中。"
+      },
+      "stepFour": {
+        "title": "完成调味",
+        "description": "放上三文鱼，挤少许柠檬汁或淋一点橄榄油即可享用。"
+      }
+    },
+    "ingredients": {
+      "salmon": "三文鱼",
+      "avocado": "牛油果",
+      "spinach": "菠菜",
+      "egg": "鸡蛋",
+      "quinoa": "藜麦",
+      "tomato": "番茄",
+      "yogurt": "希腊酸奶"
+    }
+  },
   "dashboard": {
     "welcome": "欢迎回来",
     "welcomeNamed": "欢迎回来，{name}",

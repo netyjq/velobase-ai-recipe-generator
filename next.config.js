@@ -29,6 +29,10 @@ const config = {
         protocol: "https",
         hostname: "nowpayments.io",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
     ],
   },
 };

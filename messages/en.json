@@ -140,6 +140,91 @@
       "subtitleAccent": "Focus on your core feature. We handle the rest."
     }
   },
+  "product": {
+    "landing": {
+      "eyebrow": "Eat well, one plate at a time",
+      "title": "Make today's light meal from what is already in your kitchen.",
+      "subtitle": "Verdant turns your ingredients, calorie goal, and protein target into a practical meal for one.",
+      "primaryCta": "Create today's meal",
+      "openKitchen": "Open my kitchen",
+      "noSetup": "No AI key or database required",
+      "benefitOne": "Ready in 22 minutes",
+      "benefitTwo": "Built around your goals",
+      "previewLabel": "Today's recommendation",
+      "featureOneTitle": "Start with your pantry",
+      "featureOneDetail": "Update your ingredients with a tap and use the food waiting in your kitchen first.",
+      "featureTwoTitle": "Generate a meal that fits",
+      "featureTwoDetail": "Get a practical light meal built for one serving, your time, and your nutrition target.",
+      "featureThreeTitle": "Know what is on your plate",
+      "featureThreeDetail": "Review calories, protein, and missing ingredients before you begin."
+    },
+    "kitchen": {
+      "today": "Tuesday, lunch time",
+      "plan": "Light meal plan",
+      "eyebrow": "Your nutrition-friendly kitchen",
+      "title": "Eat something good for you today.",
+      "subtitle": "Start with what you have and create a light meal that fits your goals and your real day.",
+      "generate": "Create today's meal",
+      "pantryTitle": "My ingredients",
+      "itemCount": "{count} ingredients",
+      "addIngredient": "Add ingredient",
+      "goalTitle": "Today's target",
+      "calories": "Calories {value} kcal",
+      "protein": "Protein {value} g",
+      "goalHint": "Adjust anytime. Your next recipe will move closer to these goals.",
+      "match": "{value}% nutrition fit",
+      "minutes": "{count} min",
+      "oneServing": "Serves one",
+      "stepsTitle": "Make it step by step",
+      "stepProgress": "Step {current} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "shoppingTitle": "Still needed",
+      "quantity": "About {value}",
+      "noMissing": "You have everything you need. No extra shopping today.",
+      "copyList": "Copy shopping list",
+      "cookMode": "Cooking mode",
+      "startCooking": "Start cooking",
+      "pause": "Pause guide",
+      "voice": "Read steps aloud",
+      "readyTitle": "Your pantry and target are updated",
+      "readyDescription": "Generate a fresh light-meal idea built around what is ready in your kitchen."
+    },
+    "recipe": {
+      "title": "Seared Salmon, Quinoa & Greens Bowl",
+      "description": "A bright, satisfying warm salad with seared salmon, fluffy quinoa, and crisp vegetables to carry your protein target through the day.",
+      "calories": "Calories",
+      "protein": "Protein",
+      "fiber": "Fiber",
+      "imageAlt": "Salmon quinoa light-meal bowl",
+      "imageCaption": "A little steady energy for the day",
+      "stepOne": {
+        "title": "Prep the ingredients",
+        "description": "Rinse and simmer quinoa. Wash the spinach and chop the tomato."
+      },
+      "stepTwo": {
+        "title": "Sear the salmon",
+        "description": "Heat a skillet and cook the salmon for about 3 minutes per side until just opaque."
+      },
+      "stepThree": {
+        "title": "Build the bowl",
+        "description": "Layer warm quinoa, spinach, tomato, and avocado in a bowl."
+      },
+      "stepFour": {
+        "title": "Finish and serve",
+        "description": "Top with salmon and finish with lemon juice or a small drizzle of olive oil."
+      }
+    },
+    "ingredients": {
+      "salmon": "Salmon",
+      "avocado": "Avocado",
+      "spinach": "Spinach",
+      "egg": "Egg",
+      "quinoa": "Quinoa",
+      "tomato": "Tomato",
+      "yogurt": "Greek yogurt"
+    }
+  },
   "dashboard": {
     "welcome": "Welcome back",
     "welcomeNamed": "Welcome back, {name}",
